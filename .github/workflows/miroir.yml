@@ -1,0 +1,27 @@
+# Copie toutes les 15 minutes les APK des applis gratuites de NE App Store dans les releases de ce
+# dépôt public : les téléphones les téléchargent ensuite depuis GitHub (gratuit et illimité) au lieu
+# de Supabase. Voir scripts/miroir.py.
+name: Miroir des APK
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: miroir
+  cancel-in-progress: false
+
+jobs:
+  copier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copier les nouvelles versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/miroir.py
